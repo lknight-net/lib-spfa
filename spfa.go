@@ -5,8 +5,9 @@ import (
 	json2 "encoding/json/v2"
 	"fmt"
 	"io"
-	"lib-spfa/response_spfa"
 	"net/http"
+
+	"github.com/lknight-net/lib-spfa/response_spfa"
 )
 
 const (
@@ -14,11 +15,15 @@ const (
 )
 
 type SPFAClient struct {
-	APIKey     string `json:"api_key"`
+	APIKey     string
 	HTTPClient *http.Client
 }
 
 func NewSPFAClient(client *http.Client, apiKey string) *SPFAClient {
+	if client == nil {
+		client = http.DefaultClient
+	}
+
 	return &SPFAClient{
 		APIKey:     apiKey,
 		HTTPClient: client,
@@ -26,8 +31,13 @@ func NewSPFAClient(client *http.Client, apiKey string) *SPFAClient {
 }
 
 func (spfa *SPFAClient) FetchGetBalance() (*response_spfa.ResponseBalance, error) {
+	type reqBalance struct {
+		APIKey string `json:"api_key"`
+	}
 
-	b, err := json2.Marshal(spfa)
+	reqB := &reqBalance{APIKey: spfa.APIKey}
+
+	b, err := json2.Marshal(reqB)
 	if err != nil {
 		return nil, fmt.Errorf("lib-spfa/FetchGetBalance failed to marshal JSON request, error: %w", err)
 	}
